@@ -353,8 +353,17 @@ struct FErlingAnimProxy final : public FAnimInstanceProxy
 FAnimInstanceProxy* UErlingAnimInstance::CreateAnimInstanceProxy(){return new FErlingAnimProxy(this);}
 void UErlingAnimInstance::DestroyAnimInstanceProxy(FAnimInstanceProxy* Proxy){delete Proxy;}
 
+void UErlingMovement::SuppressInputForThisFrame()
+{
+    SuppressedInputAcceleration=Acceleration;
+    SuppressedInputFrame=GFrameCounter;
+    Acceleration=FVector::ZeroVector;
+}
 void UErlingMovement::CalcVelocity(float Dt,float Friction,bool Fluid,float Braking)
 {
+    // Every substep of a frame must judge the player's real input, not the cleared value
+    // an earlier substep left behind (one substep at 60 FPS, two or more at 20 FPS).
+    if(SuppressedInputFrame==GFrameCounter&&Acceleration.IsNearlyZero())Acceleration=SuppressedInputAcceleration;
     if(const auto* P=Cast<AFootballPlayer>(CharacterOwner);P&&P->IsMovementLocked())
     {
         TurnSkidRemaining=0.f;
@@ -418,7 +427,7 @@ void UErlingMovement::CalcVelocity(float Dt,float Friction,bool Fluid,float Brak
                         const FVector Heading=FRotator(0,NewYaw,0).Vector();
                         Velocity.X=Heading.X*Speed;Velocity.Y=Heading.Y*Speed;
                     }
-                    Acceleration=FVector::ZeroVector;
+                    SuppressInputForThisFrame();
                     TurnSkidRemaining=0.f;
                     return;
                 }
@@ -454,7 +463,7 @@ void UErlingMovement::CalcVelocity(float Dt,float Friction,bool Fluid,float Brak
                 const float TargetSpeed=StillReleased?FMath::Max(Speed,720.f):(GapDistance>145.f?745.f:590.f);
                 const float NewSpeed=FMath::FInterpTo(Speed,FMath::Min(TargetSpeed,765.f),Dt,10.f);
                 Velocity.X=RecoveryDirection.X*NewSpeed;Velocity.Y=RecoveryDirection.Y*NewSpeed;
-                Acceleration=FVector::ZeroVector;TurnSkidRemaining=0.f;LastMoveInputDirection=FVector::ZeroVector;
+                SuppressInputForThisFrame();TurnSkidRemaining=0.f;LastMoveInputDirection=FVector::ZeroVector;
                 return;
             }
         }

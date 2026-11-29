@@ -21,5 +21,11 @@ class ERLING_API UErlingMovement : public UCharacterMovementComponent
 public:
     FVector LastMoveInputDirection=FVector::ZeroVector;
     float TurnSkidRemaining=0.f;
+    // Input acceleration a ball-recovery branch cleared earlier in this frame. Character
+    // movement reuses Acceleration across the substeps of one frame, so without this a
+    // later substep would see "no input" and brake; at low FPS that cut the sprint speed.
+    FVector SuppressedInputAcceleration=FVector::ZeroVector;
+    uint64 SuppressedInputFrame=0;
+    void SuppressInputForThisFrame();
     virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 };
