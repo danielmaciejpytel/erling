@@ -275,6 +275,9 @@ void AFootballController::RunChecks()
     static int32 VideoTurnSamples=0;
     static float SprintStressMinBodyAhead=MAX_flt,SprintStressMaxGap=0.f;
     static int32 SprintStressSamples=0,SprintStressLostControlFrames=0;
+    // Observation coverage is measured in game time, not frames: the original frame
+    // counts (>50, >4, >20) equal these spans at 60 FPS but cannot be reached at 20-30 FPS.
+    static float SprintStressSampledTime=0.f,SprintChaseSampledTime=0.f,PivotSampledTime=0.f;
     static float SprintChaseMaxYawStep=0.f,SprintChasePreviousYaw=0.f;
     static int32 SprintChaseYawSamples=0;
     static bool SprintChaseYawPrimed=false;
@@ -425,7 +428,7 @@ void AFootballController::RunChecks()
             SprintStressMaxGap=FMath::Max(SprintStressMaxGap,Rel.Size2D());
             if(!BodyForward.IsNearlyZero())SprintStressMinBodyAhead=FMath::Min(SprintStressMinBodyAhead,FVector::DotProduct(Rel,BodyForward));
             if(!M->HasDribbleControl(Avatar))SprintStressLostControlFrames++;
-            SprintStressSamples++;
+            SprintStressSamples++;SprintStressSampledTime+=GetWorld()->GetDeltaSeconds();
         }
     }
     if(TestStage_Latest==97&&Avatar)
@@ -441,6 +444,7 @@ void AFootballController::RunChecks()
         const float YawNow=Avatar->GetActorRotation().Yaw;
         if(SprintChaseYawPrimed)
             SprintChaseMaxYawStep=FMath::Max(SprintChaseMaxYawStep,FMath::Abs(FMath::FindDeltaAngleDegrees(SprintChasePreviousYaw,YawNow)));
+        if(SprintChaseYawPrimed)SprintChaseSampledTime+=GetWorld()->GetDeltaSeconds();
         SprintChasePreviousYaw=YawNow;SprintChaseYawPrimed=true;SprintChaseYawSamples++;
     }
     if(TestStage_Latest==106&&Avatar)
@@ -450,7 +454,7 @@ void AFootballController::RunChecks()
             const FVector Local=M->Ball->GetComponentLocation();
             const FVector CurrentLocal=Avatar->GetActorTransform().InverseTransformPosition(Local);
             PivotMaxLocalDrift=FMath::Max(PivotMaxLocalDrift,FVector::Dist2D(CurrentLocal,PivotExpectedLocal));
-            PivotSamples++;
+            PivotSamples++;PivotSampledTime+=GetWorld()->GetDeltaSeconds();
         }
     }
     if(TestStage_Latest==152&&Avatar)
@@ -885,7 +889,7 @@ void AFootballController::RunChecks()
         Check(TEXT("carry_foot_does_not_ping_pong_during_turn"),Mode->Possession->CarryFootSwitchCount<=4);}
         Forward(0);Right(0);Wait=.1f;break;
     case 80:
-        ResetPlayer();PlaceBall();SprintOn();SprintStressMinBodyAhead=MAX_flt;SprintStressMaxGap=0.f;SprintStressSamples=0;SprintStressLostControlFrames=0;
+        ResetPlayer();PlaceBall();SprintOn();SprintStressMinBodyAhead=MAX_flt;SprintStressMaxGap=0.f;SprintStressSamples=0;SprintStressSampledTime=0.f;SprintStressLostControlFrames=0;
         Forward(1);Wait=.45f;break;
     case 81:Forward(0);Right(1);Wait=.16f;break;
     case 82:Right(0);Forward(-1);Wait=.16f;break;
@@ -896,9 +900,9 @@ void AFootballController::RunChecks()
     case 87:Forward(0);Right(-1);Wait=.16f;break;
     case 88:
         {const float FinalGap=FVector::Dist2D(Mode->Ball->GetComponentLocation(),Avatar->GetActorLocation());
-        UE_LOG(LogTemp,Display,TEXT("SPRINT_STRESS samples=%d lost_frames=%d min_body_ahead=%f max_gap=%f final_gap=%f"),SprintStressSamples,SprintStressLostControlFrames,SprintStressMinBodyAhead,SprintStressMaxGap,FinalGap);
-        Check(TEXT("sprint_rapid_turns_keep_ball_recoverable"),SprintStressSamples>50&&SprintStressLostControlFrames==0&&SprintStressMaxGap<250.f);
-        Check(TEXT("sprint_rapid_turns_do_not_hide_ball_far_behind_body"),SprintStressSamples>50&&SprintStressMinBodyAhead>-70.f);
+        UE_LOG(LogTemp,Display,TEXT("SPRINT_STRESS samples=%d sampled_time=%f lost_frames=%d min_body_ahead=%f max_gap=%f final_gap=%f"),SprintStressSamples,SprintStressSampledTime,SprintStressLostControlFrames,SprintStressMinBodyAhead,SprintStressMaxGap,FinalGap);
+        Check(TEXT("sprint_rapid_turns_keep_ball_recoverable"),SprintStressSampledTime>50.f/60.f&&SprintStressLostControlFrames==0&&SprintStressMaxGap<250.f);
+        Check(TEXT("sprint_rapid_turns_do_not_hide_ball_far_behind_body"),SprintStressSampledTime>50.f/60.f&&SprintStressMinBodyAhead>-70.f);
         Check(TEXT("sprint_rapid_turns_finish_with_ball_nearby"),FinalGap<180.f);}
         Forward(0);Right(0);SprintOff();Wait=.1f;break;
     case 89:
@@ -967,7 +971,7 @@ void AFootballController::RunChecks()
         Wait=.1f;break;
     case 101:
         ResetPlayer();PlaceBall();SprintOn();Mode->Possession->SprintDribbleTouchCount=0;Mode->Possession->DribbleDirection=FVector(1,0,0);Mode->Possession->SprintReleaseDirection=FVector(1,0,0);Mode->Possession->SprintReleaseUntil=Now+.35f;Mode->Possession->SprintNextTouchAt=Now+1.f;Mode->Possession->SprintKickPending=false;Mode->Possession->SprintContactUntil=0.f;
-        SprintChaseMaxYawStep=0.f;SprintChasePreviousYaw=Avatar->GetActorRotation().Yaw;SprintChaseYawSamples=0;SprintChaseYawPrimed=false;
+        SprintChaseMaxYawStep=0.f;SprintChasePreviousYaw=Avatar->GetActorRotation().Yaw;SprintChaseYawSamples=0;SprintChaseSampledTime=0.f;SprintChaseYawPrimed=false;
         {auto* Move=Cast<UErlingMovement>(Avatar->GetCharacterMovement());Move->SetMovementMode(MOVE_Walking);Move->Velocity=FVector(765,0,0);Move->LastMoveInputDirection=FVector(1,0,0);Move->TurnSkidRemaining=0;
         const float BallZ=Mode->Ball->GetComponentLocation().Z;Mode->Ball->SetWorldLocation(Avatar->GetActorLocation()+FVector(175,85,BallZ-Avatar->GetActorLocation().Z),false,nullptr,ETeleportType::TeleportPhysics);Mode->Ball->SetPhysicsLinearVelocity(FVector(860,0,0));}
         Right(-1);Wait=.12f;break;
@@ -976,8 +980,8 @@ void AFootballController::RunChecks()
         UE_LOG(LogTemp,Display,TEXT("SPRINT_CHASE_LOCK gap=%f chase=%s velocity=%s facing=%s input=%s pending=%d"),Gap.Size2D(),*Chase.ToString(),*Vel.ToString(),*Facing.ToString(),*GetMoveIntentWorld().ToString(),Mode->Possession->SprintKickPending?1:0);
         Check(TEXT("sprint_release_chase_ignores_steering_until_contact"),!Mode->Possession->SprintKickPending&&FVector::DotProduct(Vel,Chase)>.985f);
         Check(TEXT("sprint_release_chase_faces_ball"),FVector::DotProduct(Facing,Chase)>.96f);
-        Check(TEXT("sprint_release_chase_rotation_is_smooth"),SprintChaseYawSamples>=4&&SprintChaseMaxYawStep<7.f);
-        UE_LOG(LogTemp,Display,TEXT("SPRINT_CHASE_SMOOTH samples=%d max_yaw_step=%f"),SprintChaseYawSamples,SprintChaseMaxYawStep);}
+        Check(TEXT("sprint_release_chase_rotation_is_smooth"),SprintChaseYawSamples>=3&&SprintChaseSampledTime>=3.f/60.f-KINDA_SMALL_NUMBER&&SprintChaseMaxYawStep<7.f);
+        UE_LOG(LogTemp,Display,TEXT("SPRINT_CHASE_SMOOTH samples=%d sampled_time=%f max_yaw_step=%f"),SprintChaseYawSamples,SprintChaseSampledTime,SprintChaseMaxYawStep);}
         Right(0);SprintOff();Wait=.1f;break;
     case 103:
         ResetPlayer();PlaceBall();MoveForward=0;MoveRight=0;FireShot(.5f);
@@ -1000,13 +1004,13 @@ void AFootballController::RunChecks()
         const FVector HoldWorld=Avatar->GetActorLocation()+FVector(56.f,14.f,-78.f);
         Mode->Ball->SetWorldLocation(HoldWorld,false,nullptr,ETeleportType::TeleportPhysics);Mode->Ball->SetPhysicsLinearVelocity(FVector::ZeroVector);Mode->Ball->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
         Mode->Possession->BallStopped=true;Mode->Possession->BallStopRequested=false;Mode->Possession->BallStopGesturePlayed=true;Mode->Possession->BallStopFoot=TEXT("foot_r");Mode->Possession->PossessionActive=true;Mode->Possession->HadControlInput=false;Mode->Possession->DribbleDirection=FVector::ForwardVector;Mode->Possession->LastPossessionDirection=FVector::ForwardVector;
-        Mode->Possession->BallStopAnchor=Avatar->GetActorTransform().InverseTransformPosition(HoldWorld);PivotExpectedLocal=Mode->Possession->BallStopAnchor;PivotMaxLocalDrift=0.f;PivotSamples=0;
+        Mode->Possession->BallStopAnchor=Avatar->GetActorTransform().InverseTransformPosition(HoldWorld);PivotExpectedLocal=Mode->Possession->BallStopAnchor;PivotMaxLocalDrift=0.f;PivotSamples=0;PivotSampledTime=0.f;
         Avatar->BeginTurn(90.f);}
         Wait=.65f;break;
     case 106:
         {FVector Rel=Mode->Ball->GetComponentLocation()-Avatar->GetActorLocation();Rel.Z=0.f;const float Ahead=FVector::DotProduct(Rel,Avatar->GetActorForwardVector().GetSafeNormal2D());
-        UE_LOG(LogTemp,Display,TEXT("PIVOT_BALL_HOLD samples=%d local_drift=%f ahead=%f gap=%f yaw=%f"),PivotSamples,PivotMaxLocalDrift,Ahead,Rel.Size2D(),Avatar->GetActorRotation().Yaw);
-        Check(TEXT("stopped_ball_rotates_with_player_in_place"),PivotSamples>20&&PivotMaxLocalDrift<3.f&&Ahead>35.f);
+        UE_LOG(LogTemp,Display,TEXT("PIVOT_BALL_HOLD samples=%d sampled_time=%f local_drift=%f ahead=%f gap=%f yaw=%f"),PivotSamples,PivotSampledTime,PivotMaxLocalDrift,Ahead,Rel.Size2D(),Avatar->GetActorRotation().Yaw);
+        Check(TEXT("stopped_ball_rotates_with_player_in_place"),PivotSampledTime>20.f/60.f&&PivotMaxLocalDrift<3.f&&Ahead>35.f);
         Check(TEXT("pivot_preserves_stationary_shot_direction_memory"),FVector::DotProduct(Mode->Possession->LastPossessionDirection.GetSafeNormal2D(),FVector::ForwardVector)>.98f);
         Check(TEXT("pivot_syncs_dribble_heading_to_body"),FVector::DotProduct(Mode->Possession->DribbleDirection.GetSafeNormal2D(),Avatar->GetActorForwardVector().GetSafeNormal2D())>.98f);}
         Forward(1);Wait=.12f;break;
