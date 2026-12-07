@@ -11,7 +11,8 @@ third-party materials retain their respective rights and licences.
 
 Erling uses Unreal Engine by Epic Games, Inc. under the
 [Unreal Engine End User License Agreement](https://www.unrealengine.com/eula/unreal).
-The project descriptor targets Unreal Engine 5.9. Release 0.1.1 was made with
+The project descriptor targets Unreal Engine 5.9. Release 0.1.2 was built with
+Unreal Engine 5.9.0 from a clean local clone on 2026-12-07. Release 0.1.1 was made with
 Unreal Engine 5.9.0: a clean local clone was built and run on 2026-12-07 using
 locally supplied Git LFS objects, and the Windows x64 Shipping package for 0.1.1
 was built the same day. Release 0.1.0 was made with Unreal Engine 5.8.4 on
