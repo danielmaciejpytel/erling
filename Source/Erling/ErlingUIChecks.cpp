@@ -126,10 +126,10 @@ void UErlingInterface::RunUIChecks()
         Check(Name,Valid&&Count>0);
     };
     using S=AFootballController::EScreen;
-    // Reference renders use the disposable test profile, retaining the player's language/kit.
+    // Reference renders use the disposable test profile and the default kit (the checks above leave it bald).
     if(FParse::Param(FCommandLine::Get(),TEXT("StorybookUIReview"))&&CheckStage>=24&&CheckStage<=27)
     {
-        if(CheckStage==24){C->Saved->Language=0;C->bUsingGamepadInput=FParse::Param(FCommandLine::Get(),TEXT("GamepadHintReview"));C->ChangeScreen(S::Game);RefreshScreen();}
+        if(CheckStage==24){C->Saved->Language=0;C->bUsingGamepadInput=FParse::Param(FCommandLine::Get(),TEXT("GamepadHintReview"));C->Saved->Appearance=CheckAppearance;C->Selection=CheckAppearance;C->Avatar->ApplyKit(C->Selection,C->Catalog);C->ChangeScreen(S::Game);RefreshScreen();}
         if(CheckStage==25){UppercaseText();Shot(TEXT("12_HUD_EN"));}
         if(CheckStage==26){C->Saved->Appearance=CheckAppearance;C->Selection=CheckAppearance;C->Avatar->ApplyKit(C->Selection,C->Catalog);C->ChangeScreen(S::Main);RefreshScreen();}
         if(CheckStage==27){UppercaseText();Shot(TEXT("13_Main_Reference_EN"));}
