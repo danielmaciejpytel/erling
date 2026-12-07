@@ -11,10 +11,11 @@ third-party materials retain their respective rights and licences.
 
 Erling uses Unreal Engine by Epic Games, Inc. under the
 [Unreal Engine End User License Agreement](https://www.unrealengine.com/eula/unreal).
-The project descriptor targets Unreal Engine 5.8. The editor target has been
-built locally with 5.8.4. A clean local clone was built and run on 2026-11-16
-using locally supplied Git LFS objects. The Windows x64 Shipping package for
-0.1.0 was built on 2026-11-16; its visual check was confirmed by the maintainer.
+The project descriptor targets Unreal Engine 5.9. The editor target has been
+built locally with 5.9.0. Release 0.1.0 was made with Unreal Engine 5.8.4: a
+clean local clone was built and run on 2026-11-16 using locally supplied Git LFS
+objects, and the Windows x64 Shipping package for 0.1.0 was built the same day;
+its visual check was confirmed by the maintainer.
 
 The tracked repository contains project code and assets, not an Unreal Engine
 installation. Users must obtain the engine separately under its own terms.
