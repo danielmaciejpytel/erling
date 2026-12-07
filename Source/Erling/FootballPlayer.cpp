@@ -65,6 +65,9 @@ const FFaceStyle FaceStyles[] = {
 	{TEXT("tired"),   {.95f, 2.0f, 5.2f, false}, {1.3f, 4.0f, 8.4f, true}, {1.6f, 1.2f, 5.9f, true}, Off},
 };
 constexpr float FaceBlendTime = .2f;
+// FaceStyles index shown for each AFootballPlayer::EFaceReaction (None keeps the chosen face).
+constexpr int32 ReactionFaces[] = {INDEX_NONE, 4 /*sleepy*/, 5 /*tired*/, 0 /*angry*/, 0 /*angry*/, 3 /*shocked*/, 2 /*joy*/};
+constexpr float TiredAfterSprint = 4.f, RestedBelow = 1.5f, SleepyAfterIdle = 20.f;
 int32 FaceIndex(const FString& TexturePath)
 {
 	FString Name = FPaths::GetBaseFilename(TexturePath);
@@ -165,6 +168,7 @@ void AFootballPlayer::SetAnimation(const FString& Name, bool Loop)
 void AFootballPlayer::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	UpdateFaceReaction(Dt);
 	UpdateFaceMaterial(Dt);
 	UpdateAction(Dt);
 }
@@ -200,6 +204,58 @@ void AFootballPlayer::SetFaceExpression(const FString& TexturePath)
 	FaceMaterial->SetScalarParameterValue(TEXT("NextFaceExpression"), Expression);
 	FaceMaterial->SetScalarParameterValue(TEXT("FaceBlend"), 0.f);
 	ScheduleFaceMotion(Expression);
+}
+void AFootballPlayer::React(EFaceReaction Reaction, float Seconds)
+{
+	float& Until = FaceReactionUntil[static_cast<int32>(Reaction)];
+	Until = FMath::Max(Until, GetWorld()->GetTimeSeconds() + Seconds);
+}
+void AFootballPlayer::ClearFaceReactions()
+{
+	FMemory::Memzero(FaceReactionUntil);
+	FaceSprintSeconds = FaceIdleSeconds = 0.f;
+	bFaceTired = false;
+}
+void AFootballPlayer::UpdateFaceReaction(float Dt)
+{
+	const auto* PC = Cast<AFootballController>(GetController());
+	EFaceReaction Wanted = EFaceReaction::None;
+	// Settings keeps showing the screen it was opened from, including its live pitch.
+	using EScreen = AFootballController::EScreen;
+	const EScreen Shown = !PC ? EScreen::Editor : PC->Screen == EScreen::Settings ? PC->SettingsReturn : PC->Screen;
+	if (Shown == EScreen::Game || Shown == EScreen::Main || Shown == EScreen::Credits)
+	{
+		const float Speed = GetVelocity().Size2D();
+		// Sprint stamina: a long run leaves the player tired until they have recovered.
+		FaceSprintSeconds = FMath::Clamp(FaceSprintSeconds + (Speed > 600.f ? Dt : -1.5f * Dt), 0.f, 6.f);
+		bFaceTired = FaceSprintSeconds >= (bFaceTired ? RestedBelow : TiredAfterSprint);
+		const bool Idle = Speed < 10.f && !PC->Charging && Action == EAction::None;
+		FaceIdleSeconds = Idle ? FaceIdleSeconds + Dt : 0.f;
+		const float Now = GetWorld()->GetTimeSeconds();
+		auto Active = [&](EFaceReaction R) { return FaceReactionUntil[static_cast<int32>(R)] > Now; };
+		if (Active(EFaceReaction::Goal) || Action == EAction::Celebrate)
+			Wanted = EFaceReaction::Goal;
+		else if (Active(EFaceReaction::Surprise))
+			Wanted = EFaceReaction::Surprise;
+		else if (Active(EFaceReaction::Miss))
+			Wanted = EFaceReaction::Miss;
+		else if (PC->Charging)
+			Wanted = EFaceReaction::Focus;
+		else if (bFaceTired)
+			Wanted = EFaceReaction::Tired;
+		else if (FaceIdleSeconds >= SleepyAfterIdle)
+			Wanted = EFaceReaction::Sleepy;
+	}
+	else
+	{
+		// The character creator and the pause menu show the chosen face.
+		ClearFaceReactions();
+	}
+	if (Wanted == ShownReaction || ChosenFace == INDEX_NONE)
+		return;
+	ShownReaction = Wanted;
+	const int32 Expression = Wanted == EFaceReaction::None ? ChosenFace : ReactionFaces[static_cast<int32>(Wanted)];
+	SetFaceExpression(FaceStyles[Expression].Name);
 }
 void AFootballPlayer::ScheduleFaceMotion(int32 Expression)
 {
@@ -300,7 +356,11 @@ void AFootballPlayer::ApplyKit(const TArray<int32>& Values, const TArray<FKitCat
 		if (C == 1)
 		{
 			if (FaceMaterial && !O.Texture.IsEmpty())
+			{
+				ChosenFace = FaceIndex(O.Texture);
+				ShownReaction = EFaceReaction::None;
 				SetFaceExpression(O.Texture);
+			}
 			continue;
 		}
 		for (const auto& Path : O.Meshes)

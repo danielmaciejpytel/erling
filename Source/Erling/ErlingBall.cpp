@@ -67,7 +67,12 @@ void AErlingBall::PlayImpact(const TCHAR* Effect, float Speed, float MinGain, fl
 		return;
 	LastImpactAt.Add(Effect, Now);
 	if (auto* PC = Cast<AFootballController>(GetWorld()->GetFirstPlayerController()))
+	{
 		PC->PlayEffect(Effect, FMath::GetMappedRangeValueClamped(FVector2f(QuietSpeed, LoudSpeed), FVector2f(MinGain, MaxGain), Speed));
+		// A ball off the woodwork makes the player gasp.
+		if (PC->Avatar && FCString::Strcmp(Effect, TEXT("net")) != 0)
+			PC->Avatar->React(AFootballPlayer::EFaceReaction::Surprise, 1.2f);
+	}
 }
 UStaticMeshComponent* AErlingBall::SpawnFinishedCopy()
 {

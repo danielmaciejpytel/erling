@@ -271,7 +271,7 @@ void AFootballController::RunChecks()
     static float DemoWaitingMaxDrift=0.f,DemoFirstReceiveGap=MAX_flt,DemoFirstReceiveFootDistance=MAX_flt,ShotWindupMaxDisplacement=0.f;
     static int32 DemoWaitingSamples=0,ShotWindupSamples=0;
     static bool DemoWaitingTracking=false;
-    static int DemoShots=0;
+    static int DemoShots=0,DemoGoalsBefore=0;
     static bool DemoLeft=false,DemoRight=false,DemoWasPending=false;
     static FVector LastDemoBall=FVector::ZeroVector,SettingsPlayerBefore=FVector::ZeroVector,SettingsBallBefore=FVector::ZeroVector,DemoPostShotPosition=FVector::ZeroVector,HeldBallPosition=FVector::ZeroVector;
     static float VideoTurnMinDirectionAhead=MAX_flt,VideoTurnMinBodyAhead=MAX_flt,VideoTurnMaxGap=0.f;
@@ -513,7 +513,8 @@ void AFootballController::RunChecks()
     // Stage 203 watches the menu demo after a Pause->Main return from far off the pitch axis; a real receive latches here.
     static bool DemoReceivedAfterFarReturn=false;
     if(TestStage_Latest==203&&DemoPhase==2)DemoReceivedAfterFarReturn=true;
-    if(TestAt==0){CelebrationOverride=TEXT("Salto_Shoot");if(FParse::Param(FCommandLine::Get(),TEXT("FinishedBallsOnly")))TestStage_Latest=177;else if(FParse::Param(FCommandLine::Get(),TEXT("GamepadMoveOnly")))TestStage_Latest=179;else if(FParse::Param(FCommandLine::Get(),TEXT("TrapCcdOnly")))TestStage_Latest=190;else if(FParse::Param(FCommandLine::Get(),TEXT("FpsClockOnly")))TestStage_Latest=195;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoStateOnly")))TestStage_Latest=202;else if(FParse::Param(FCommandLine::Get(),TEXT("ContactOnly")))TestStage_Latest=156;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoOnly")))TestStage_Latest=46;else if(FParse::Param(FCommandLine::Get(),TEXT("TortureOnly")))TestStage_Latest=123;else if(FParse::Param(FCommandLine::Get(),TEXT("ThinGeometryOnly")))TestStage_Latest=214;else if(FParse::Value(FCommandLine::Get(),TEXT("LatestFromStage="),TestStage_Latest))ChangeScreen(EScreen::Game);TestAt=Now+4;return;}
+    if(TestAt==0){CelebrationOverride=TEXT("Salto_Shoot");if(FParse::Param(FCommandLine::Get(),TEXT("FinishedBallsOnly")))TestStage_Latest=177;else if(FParse::Param(FCommandLine::Get(),TEXT("GamepadMoveOnly")))TestStage_Latest=179;else if(FParse::Param(FCommandLine::Get(),TEXT("TrapCcdOnly")))TestStage_Latest=190;else if(FParse::Param(FCommandLine::Get(),TEXT("FpsClockOnly")))TestStage_Latest=195;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoStateOnly")))TestStage_Latest=202;else if(FParse::Param(FCommandLine::Get(),TEXT("ContactOnly")))TestStage_Latest=156;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoOnly")))TestStage_Latest=46;else if(FParse::Param(FCommandLine::Get(),TEXT("TortureOnly")))TestStage_Latest=123;else if(FParse::Param(FCommandLine::Get(),TEXT("ThinGeometryOnly")))TestStage_Latest=214;
+        else if(FParse::Param(FCommandLine::Get(),TEXT("FaceOnly")))TestStage_Latest=219;else if(FParse::Value(FCommandLine::Get(),TEXT("LatestFromStage="),TestStage_Latest))ChangeScreen(EScreen::Game);TestAt=Now+4;return;}
     if(Now<TestAt)return;
     {
         // Stages 52-55 apply one frame of input and judge the next 0.05-0.12 s. The movement integrates the whole
@@ -1751,6 +1752,89 @@ void AFootballController::RunChecks()
             Wait=Launch==2?.5f:.3f;break;
         }
         Mode->ResetBall();ResetPlayer();Wait=.1f;break;
+    }
+    // Face reactions: each stage judges the face asked for by the previous event, then raises the next one.
+    // FaceStyles indices: 0 angry, 2 joy, 3 shocked, 4 sleepy, 5 tired.
+    case 219:
+        if(FParse::Param(FCommandLine::Get(),TEXT("FaceOnly")))ChangeScreen(EScreen::Game);
+        ResetPlayer();Mode->ResetBall();
+        {
+            // A known chosen face (Smile) that differs from every reaction, so each check proves a real change.
+            TArray<int32> Kit=Selection;if(Kit.IsValidIndex(1))Kit[1]=0;Avatar->ApplyKit(Kit,Catalog);
+        }
+        Wait=6.f;break;
+    case 220:case 221:case 222:case 223:case 224:case 225:case 226:case 227:case 228:case 229:case 230:case 231:case 232:case 233:case 234:case 235:
+    {
+        AErlingStylizedGoal* Goal=nullptr;
+        for(TActorIterator<AErlingStylizedGoal> It(GetWorld());It;++It)if(It->GetActorLocation().X>0.f){Goal=*It;break;}
+        if(!Goal){Check(TEXT("face_goal_found"),false);Wait=.1f;break;}
+        const FVector Into=Goal->CrossbarCollision->GetForwardVector().GetSafeNormal2D();
+        auto Launch=[Mode](const FVector& From,const FVector& Velocity)
+        {
+            Mode->Ball->SetPhysicsLinearVelocity(FVector::ZeroVector);Mode->Ball->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
+            Mode->Ball->SetWorldLocation(From,false,nullptr,ETeleportType::TeleportPhysics);
+            Mode->Ball->SetPhysicsLinearVelocity(Velocity);
+        };
+        auto Face=[this,&Check](const TCHAR* Name,int32 Expected)
+        {
+            UE_LOG(LogTemp,Display,TEXT("FACE %s face=%d expected=%d chosen=%d"),Name,Avatar->NextFace,Expected,Avatar->ChosenFace);
+            Check(Name,Avatar->NextFace==Expected);
+        };
+        Wait=.3f;
+        switch(TestStage_Latest)
+        {
+        case 220:
+            Face(TEXT("face_default_is_chosen"),Avatar->ChosenFace);
+            Launch(Goal->RightPostCollision->GetComponentLocation()-Into*300.f,Into*3500.f);Wait=.35f;break;
+        case 221:
+            Face(TEXT("face_surprised_after_post"),3);Mode->ResetBall();Wait=3.f;break;
+        case 222:
+            Face(TEXT("face_returns_after_reaction"),Avatar->ChosenFace);
+            Mode->Referee->StartShot(Avatar);Launch(FVector(0,ErlingPitch::TouchlineY+60.f,60.f),FVector::ZeroVector);Wait=.4f;break;
+        case 223:
+            Face(TEXT("face_angry_after_miss"),0);Mode->ResetBall();Wait=3.f;break;
+        case 224:
+        {
+            const FVector Mouth=FVector(Goal->CrossbarCollision->GetComponentLocation().X,Goal->GetActorLocation().Y,Goal->GetActorLocation().Z+100.f);
+            Mode->Referee->StartShot(Avatar);Launch(Mouth-Into*200.f,Into*1500.f);Wait=.6f;break;
+        }
+        case 225:
+            // Standing still past SleepyAfterIdle would correctly put the player to sleep; restart that clock.
+            Face(TEXT("face_joy_after_goal"),2);Mode->ResetBall();Avatar->FaceIdleSeconds=0.f;Wait=5.5f;break;
+        case 226:
+            Face(TEXT("face_returns_after_goal"),Avatar->ChosenFace);Charging=true;ChargeStarted=GetWorld()->GetTimeSeconds();break;
+        case 227:
+            Face(TEXT("face_focused_while_charging"),0);CancelPendingActions();Avatar->FaceSprintSeconds=5.f;break;
+        case 228:
+            Face(TEXT("face_tired_after_long_sprint"),5);Avatar->FaceSprintSeconds=0.f;Avatar->FaceIdleSeconds=25.f;Wait=.4f;break;
+        case 229:
+            Face(TEXT("face_sleepy_when_idle"),4);ChangeScreen(EScreen::Main);Wait=.5f;break;
+        case 230:
+        case 232:
+        {
+            // The menu demo judges its own shots: a goal, then a shot over the touchline.
+            const bool GoalShot=TestStage_Latest==230;
+            if(GoalShot)Face(TEXT("face_cleared_on_entering_menu"),Avatar->ChosenFace);
+            Avatar->ClearFaceReactions();Mode->ResetBall();DemoPhase=3;DemoShotAt=GetWorld()->GetTimeSeconds();
+            DemoGoalsBefore=Mode->Referee->Goals;Mode->Referee->StartShot(Avatar);
+            if(GoalShot)
+            {
+                const FVector Mouth=FVector(Goal->CrossbarCollision->GetComponentLocation().X,Goal->GetActorLocation().Y,Goal->GetActorLocation().Z+100.f);
+                Launch(Mouth-Into*200.f,Into*1500.f);Wait=.6f;
+            }
+            else{Launch(FVector(0,ErlingPitch::TouchlineY+60.f,60.f),FVector::ZeroVector);Wait=.4f;}
+            break;
+        }
+        case 231:
+            Face(TEXT("face_joy_after_menu_goal"),2);Check(TEXT("face_menu_goal_keeps_score"),Mode->Referee->Goals==DemoGoalsBefore);break;
+        case 233:
+            Face(TEXT("face_angry_after_menu_miss"),0);ChangeScreen(EScreen::Game);break;
+        case 234:
+            Face(TEXT("face_menu_reaction_not_carried_into_match"),Avatar->ChosenFace);ChangeScreen(EScreen::Editor);Avatar->React(AFootballPlayer::EFaceReaction::Goal,5.f);break;
+        default:
+            Face(TEXT("face_chosen_in_creator"),Avatar->ChosenFace);ChangeScreen(EScreen::Game);Avatar->ApplyKit(Selection,Catalog);Mode->ResetBall();ResetPlayer();break;
+        }
+        break;
     }
     default:
         ErlingTestRun::Finish(LatestRun,TEXT("ERLING_LATEST_CHECKS_COMPLETE"),Report,Report.Contains(TEXT(": FAIL")));return;

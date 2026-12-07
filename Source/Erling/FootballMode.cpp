@@ -138,7 +138,12 @@ void AFootballMode::Tick(float Dt)
 	                            (PC->Screen == AFootballController::EScreen::Settings &&
 	                                PC->SettingsReturn == AFootballController::EScreen::Game && !PC->IsPaused());
 	if (!GameplayActive)
+	{
+		const auto Shown = PC->Screen == AFootballController::EScreen::Settings ? PC->SettingsReturn : PC->Screen;
+		if (Shown == AFootballController::EScreen::Main || Shown == AFootballController::EScreen::Credits)
+			Referee->WatchDemoShot(PC->Avatar);
 		return;
+	}
 	Dribble(PC->Avatar, Dt);
 	Referee->Update(PC);
 }

@@ -43,6 +43,14 @@ public:
  float FaceClipElapsed=0.f, NextBlinkAt=0.f, NextGazeAt=0.f, NextMouthAt=0.f, NextAccentAt=0.f;
  int32 GazeDirection=1, MouthDirection=1, AccentDirection=1;
  void SetFaceExpression(const FString& TexturePath);
+ // Pitch reactions (match and menu demo) temporarily replace the creator's face; higher values win when several apply.
+ enum class EFaceReaction : uint8 { None,Sleepy,Tired,Focus,Miss,Surprise,Goal,Count };
+ void React(EFaceReaction Reaction,float Seconds);
+ void UpdateFaceReaction(float Dt);
+ void ClearFaceReactions();
+ int32 ChosenFace=-1; EFaceReaction ShownReaction=EFaceReaction::None;
+ float FaceReactionUntil[static_cast<int32>(EFaceReaction::Count)]={};
+ float FaceSprintSeconds=0.f,FaceIdleSeconds=0.f; bool bFaceTired=false;
  void ScheduleFaceMotion(int32 Expression);
  void UpdateFaceMaterial(float Dt);
  UPROPERTY() TMap<FString,UAnimSequence*> Animations;

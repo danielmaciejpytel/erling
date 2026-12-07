@@ -25,6 +25,8 @@ public:
 	void StartShot(AFootballPlayer* Shooter);
 	/** The attempt missed: keep the ball visible and schedule a reset. */
 	void HideMiss();
+	/** Menu demo frame: only the player's face learns how the shot ended (no score, sound or reset). */
+	void WatchDemoShot(AFootballPlayer* Runner);
 
 	int32 Goals = 0;
 	float ResetAt = 0;
@@ -36,4 +38,9 @@ public:
 
 private:
 	AFootballMode* Mode() const;
+	/** The ball went through a goal mouth between these two frames. */
+	bool CrossedIntoGoal(const FVector& From, const FVector& To) const;
+	/** The ball is somewhere a shot can no longer score from. */
+	bool IsOffTarget(const FVector& Position) const;
+	bool bDemoShotJudged = false;
 };

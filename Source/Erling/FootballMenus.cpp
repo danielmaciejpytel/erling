@@ -114,6 +114,7 @@ void AFootballController::ChangeScreen(EScreen Next)
 		{
 			Avatar->ClearAction();
 			Avatar->PhysicalJump = false;
+			Avatar->ClearFaceReactions();
 		}
 		GoalCelebrationUsed = true;
 	}
@@ -137,6 +138,8 @@ void AFootballController::ChangeScreen(EScreen Next)
 		CancelPendingActions();
 		Avatar->ClearAction();
 		Avatar->PhysicalJump = false;
+		// A reaction from the menu demo must not carry into the new match.
+		Avatar->ClearFaceReactions();
 		GoalCelebrationUsed = true;
 		Avatar->SetActorLocation(FVector(-350, 0, 100));
 		Avatar->SetActorRotation(FRotator::ZeroRotator);
