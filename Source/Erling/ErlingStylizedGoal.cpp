@@ -96,6 +96,10 @@ AErlingStylizedGoal::AErlingStylizedGoal()
 	LeftPostCollision = MakeFrameBox(TEXT("LeftPostCollision"), FVector(6, -356, 130), FVector(15, 15, 130));
 	RightPostCollision = MakeFrameBox(TEXT("RightPostCollision"), FVector(6, 356, 130), FVector(15, 15, 130));
 	CrossbarCollision = MakeFrameBox(TEXT("CrossbarCollision"), FVector(6, 0, 266), FVector(15, 371, 15));
+	// The ball picks its impact sound from these tags.
+	LeftPostCollision->ComponentTags.Add(TEXT("GoalPost"));
+	RightPostCollision->ComponentTags.Add(TEXT("GoalPost"));
+	CrossbarCollision->ComponentTags.Add(TEXT("GoalCrossbar"));
 	// The rear support is bent at the shoulder. Each straight span gets a
 	// simple box so the ball sees the same two-piece silhouette as the art.
 	const float UpperRun = 124.f;

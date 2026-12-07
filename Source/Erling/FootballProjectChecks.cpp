@@ -375,7 +375,7 @@ void AFootballController::RunProjectChecks()
 			Check(TEXT("net_stops_ball"), Mode->Ball->GetComponentLocation().X < 2980 && Mode->Ball->GetComponentLocation().X > 2800 &&
 			                                  Mode->Ball->GetPhysicsLinearVelocity().Size2D() < 100);
 			Check(TEXT("net_ball_lands"), Mode->Ball->GetComponentLocation().Z < 40);
-			Check(TEXT("all_effects_loaded"), AudioVideo->Effects.Num() == 5 && AudioVideo->Effects.FindRef(TEXT("jump")) && AudioVideo->Effects.FindRef(TEXT("kick")) &&
+			Check(TEXT("all_effects_loaded"), AudioVideo->Effects.Num() == 8 && AudioVideo->Effects.FindRef(TEXT("post")) && AudioVideo->Effects.FindRef(TEXT("crossbar")) && AudioVideo->Effects.FindRef(TEXT("net")) && AudioVideo->Effects.FindRef(TEXT("jump")) && AudioVideo->Effects.FindRef(TEXT("kick")) &&
 			                                      AudioVideo->Effects.FindRef(TEXT("fail")) && AudioVideo->Effects.FindRef(TEXT("click")));
 			UpdateEffectsVolume(.5f);
 			PlayEffect(TEXT("goal"), 1.5f);

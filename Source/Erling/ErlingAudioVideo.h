@@ -30,6 +30,8 @@ public:
 	UPROPERTY() UAudioComponent* Music = nullptr;
 	UPROPERTY() TMap<FString, USoundBase*> Effects;
 	UPROPERTY() TArray<UAudioComponent*> ActiveEffects;
+	/** Requests per effect name; lets checks observe playback without an audio device. */
+	TMap<FString, int32> PlayCounts;
 
 private:
 	AFootballController* Controller() const;

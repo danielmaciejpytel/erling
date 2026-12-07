@@ -23,4 +23,9 @@ public:
 
 	UFUNCTION() void NetHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse,
 	    const FHitResult& Hit);
+
+private:
+	/** Goal impact sound scaled by speed; one per surface within Cooldown, so a single contact never stutters. */
+	void PlayImpact(const TCHAR* Effect, float Speed, float MinGain, float MaxGain, float Cooldown);
+	TMap<FName, double> LastImpactAt;
 };

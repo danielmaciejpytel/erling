@@ -47,7 +47,8 @@ Project asset: `Content/Erling/Audio/background.uasset`; import file: `backgroun
 
 ## Sound effects
 
-Project assets are under `Content/Erling/Audio/`; import files use the same names with the `.mp3` extension.
+Project assets are under `Content/Erling/Audio/`; import files use the same names with the `.mp3` extension,
+except `post.wav`, `crossbar.wav` and `net.wav`.
 
 | File | Title and creator | Source and licence |
 | --- | --- | --- |
@@ -56,6 +57,10 @@ Project assets are under `Content/Erling/Audio/`; import files use the same name
 | `goal.uasset` | Good! — syseQ | [Pixabay 6081](https://pixabay.com/sound-effects/film-special-effects-good-6081/); [original Freesound 267528](https://freesound.org/people/syseQ/sounds/267528/) — [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `jump.uasset` | Game Character Fall — Universfield | [Pixabay 131797](https://pixabay.com/sound-effects/film-special-effects-game-character-fall-131797/) — Pixabay Content License |
 | `kick.uasset` | FX Impact ball — Mori_sound | [Pixabay 526576](https://pixabay.com/sound-effects/film-special-effects-fx-impact-ball-526576/) — Pixabay Content License |
+| `net.uasset` | A football hits the net, goal — forza1903 (labelled AI generated on its source page; trimmed here to the net contact only) | [Pixabay 313216](https://pixabay.com/sound-effects/film-special-effects-a-football-hits-the-net-goal-313216/) — Pixabay Content License |
+
+`post.uasset` and `crossbar.uasset` are original sounds synthesised for this project
+from code; they contain no recorded or third-party material.
 
 Pixabay: [Content License summary](https://pixabay.com/service/license-summary/) ·
 [Terms of Service](https://pixabay.com/service/terms/).

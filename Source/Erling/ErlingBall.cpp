@@ -1,6 +1,7 @@
 #include "ErlingBall.h"
 #include "ErlingTuning.h"
 #include "ErlingStylizedGoal.h"
+#include "Football.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -40,14 +41,33 @@ void AErlingBall::ConfigureLiveBall()
 void AErlingBall::NetHit(
     UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
+	if (HitComponent && OtherComp && OtherComp->ComponentHasTag(TEXT("GoalPost")))
+		PlayImpact(TEXT("post"), HitComponent->GetPhysicsLinearVelocity().Size(), .35f, 1.f, .25f);
+	else if (HitComponent && OtherComp && OtherComp->ComponentHasTag(TEXT("GoalCrossbar")))
+		PlayImpact(TEXT("crossbar"), HitComponent->GetPhysicsLinearVelocity().Size(), .35f, 1.f, .25f);
 	if (HitComponent && OtherComp && OtherComp->ComponentHasTag(TEXT("GoalNet")))
 	{
 		auto V = HitComponent->GetPhysicsLinearVelocity();
+		PlayImpact(TEXT("net"), V.Size(), .25f, .7f, .5f);
 		if (auto* Goal = Cast<AErlingStylizedGoal>(OtherComp->GetOwner()))
 			Goal->ReactToBall(OtherComp, HitComponent, Hit.ImpactPoint, V.Size());
 		HitComponent->SetPhysicsLinearVelocity(FVector(0, 0, FMath::Min(V.Z, 0.f)));
 		HitComponent->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
 	}
+}
+void AErlingBall::PlayImpact(const TCHAR* Effect, float Speed, float MinGain, float MaxGain, float Cooldown)
+{
+	// Slow contacts (a ball resting or rolling against the goal) stay silent.
+	constexpr float QuietSpeed = 250.f, LoudSpeed = 2500.f;
+	if (Speed < QuietSpeed)
+		return;
+	const double Now = GetWorld()->GetTimeSeconds();
+	const double* Last = LastImpactAt.Find(Effect);
+	if (Last && Now - *Last < Cooldown)
+		return;
+	LastImpactAt.Add(Effect, Now);
+	if (auto* PC = Cast<AFootballController>(GetWorld()->GetFirstPlayerController()))
+		PC->PlayEffect(Effect, FMath::GetMappedRangeValueClamped(FVector2f(QuietSpeed, LoudSpeed), FVector2f(MinGain, MaxGain), Speed));
 }
 UStaticMeshComponent* AErlingBall::SpawnFinishedCopy()
 {

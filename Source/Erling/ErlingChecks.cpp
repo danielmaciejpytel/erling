@@ -1715,6 +1715,15 @@ void AFootballController::RunChecks()
         const FVector Ball=Mode->Ball->GetComponentLocation();
         const float BallSpeed2D=Mode->Ball->GetPhysicsLinearVelocity().Size2D();
         const int32 Judged=TestStage_Latest-216;
+        // Each launch must play exactly the impact sound of the surface it hit, once.
+        static const TCHAR* const ImpactNames[3]={TEXT("post"),TEXT("crossbar"),TEXT("net")};
+        static int32 PlayedBefore[3]={};
+        if(Judged>=0&&Judged<=2)
+        {
+            const int32 Played=AudioVideo->PlayCounts.FindRef(ImpactNames[Judged])-PlayedBefore[Judged];
+            UE_LOG(LogTemp,Display,TEXT("THIN_GEOMETRY %s sounds=%d"),ImpactNames[Judged],Played);
+            Check(*FString::Printf(TEXT("goal_impact_sound_%s_plays_once"),ImpactNames[Judged]),Played==1);
+        }
         if(Judged==0||Judged==1)
         {
             const FVector Target=Judged==0?Post:Bar;
@@ -1733,6 +1742,7 @@ void AFootballController::RunChecks()
         const int32 Launch=TestStage_Latest-215;
         if(Launch<=2)
         {
+            for(int32 I=0;I<3;++I)PlayedBefore[I]=AudioVideo->PlayCounts.FindRef(ImpactNames[I]);
             Mode->Referee->Scored=Launch==2; // The net shot starts behind the goal line; it must not count as a goal.
             const FVector Start=Launch==0?Post-Into*300.f:Launch==1?Bar-Into*300.f:NetStart;
             Mode->Ball->SetPhysicsLinearVelocity(FVector::ZeroVector);Mode->Ball->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);

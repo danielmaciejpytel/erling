@@ -16,7 +16,7 @@ AFootballController* UErlingAudioVideo::Controller() const
 }
 void UErlingAudioVideo::LoadEffects()
 {
-	for (auto N : {TEXT("goal"), TEXT("jump"), TEXT("kick"), TEXT("fail"), TEXT("click")})
+	for (auto N : {TEXT("goal"), TEXT("jump"), TEXT("kick"), TEXT("fail"), TEXT("click"), TEXT("post"), TEXT("crossbar"), TEXT("net")})
 		Effects.Add(N, LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Erling/Audio/%s.%s"), N, N)));
 }
 void UErlingAudioVideo::StartMusic()
@@ -83,6 +83,7 @@ void UErlingAudioVideo::PlayEffect(const FString& Name, float Gain)
 	auto Sound = Effects.FindRef(Name);
 	if (!Sound)
 		return;
+	++PlayCounts.FindOrAdd(Name);
 	ActiveEffects.RemoveAll(
 	    [](UAudioComponent* C)
 	    {
