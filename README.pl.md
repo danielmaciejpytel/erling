@@ -6,10 +6,10 @@
 Stylizowany piłkarski plac zabaw i modułowy kreator postaci w Unreal Engine.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Unreal_Engine-5.8-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.8">
+  <img src="https://img.shields.io/badge/Unreal_Engine-5.9-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.9">
   <img src="https://img.shields.io/badge/Windows-C%2B%2B-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Windows / C++">
   <img src="https://img.shields.io/badge/status-prototyp_portfolio-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Prototyp portfolio">
-  <img src="https://img.shields.io/badge/version-0.1.0-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Wersja 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.1.1-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Wersja 0.1.1">
 </p>
 
 <p align="center">
@@ -64,7 +64,7 @@ Prawy drążek pada obsługuje obrót i zbliżenie w kreatorze.
 
 ## Technologia
 
-Unreal Engine 5.8; gameplay, ruch, animacja i UI w C++. Baza `UErlingInterface`
+Unreal Engine 5.9; gameplay, ruch, animacja i UI w C++. Baza `UErlingInterface`
 steruje `WBP_ErlingInterface`. Moduł edytorowy `ErlingUIEditor` utrzymuje widżet
 przez commandlet. Piłka i siatka korzystają z fizyki Unreal. Własny proxy
 `UAnimInstance` próbkuje i miesza klipy, a własny `UCharacterMovementComponent`
@@ -76,7 +76,7 @@ zasoby znajdują się w `Content/Erling`, a mapa w `Content/Maps`.
 
 ## Szybki start
 
-1. Pobierz **[Erling 0.1.0 dla Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.0/erling_0.1.0_windows_x64.zip)** z [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.0).
+1. Pobierz **[Erling 0.1.1 dla Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.1/erling_0.1.1_windows_x64.zip)** z [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.1).
 2. Rozpakuj **całą paczkę ZIP** do folderu na komputerze.
 3. Otwórz ten folder i uruchom **`Erling.exe`**. Katalogi `Engine` i `Erling` pozostaw obok pliku EXE.
 4. Wybierz **Graj**, aby wejść na boisko, lub otwórz kreator postaci i dostosuj zawodnika.
@@ -85,8 +85,8 @@ Paczka jest samodzielnym buildem **Shipping dla Windows 64-bit**. Do gry nie pot
 
 ## Budowanie ze źródeł
 
-Wymagania: Windows 64-bit, Git i Git LFS, Unreal Engine **5.8** (sprawdzono
-**5.8.4**) oraz Visual Studio 2022 z pakietem **Game development with C++**, MSVC
+Wymagania: Windows 64-bit, Git i Git LFS, Unreal Engine **5.9** (sprawdzono
+**5.9.0**) oraz Visual Studio 2022 z pakietem **Game development with C++**, MSVC
 i Windows SDK wymaganymi przez silnik. Innych wersji silnika nie zweryfikowano.
 
 Po sklonowaniu, w katalogu repozytorium:
@@ -110,7 +110,7 @@ Wykrywa silnik z rejestru Windows, danych Epic Games Launcher lub standardowego
 katalogu instalacji. Własną lokalizację podaj tak:
 
 ```bat
-Start.cmd -EngineRoot "D:\Engines\UE_5.8"
+Start.cmd -EngineRoot "D:\Engines\UE_5.9"
 Start.cmd -CheckOnly
 ```
 
@@ -166,17 +166,13 @@ z rozgrywką turniejową.
 
 ## Weryfikacja i znane ograniczenia
 
-Czysty lokalny klon z 353 assetami LFS zbudowano i uruchomiono w UE 5.8.4 na tym
-samym komputerze Windows. Nie sprawdza to pobierania z GitHuba ani czystego systemu.
-Po poprawce testowego zrzutu zestaw podstawowy zaliczył **46/46** przy początkowym
-limicie 60 FPS; wcześniejsze testy UI **86/86**. Zrzut gry powstaje przed teleportem
-i kopnięciem piłki.
+Czysty lokalny klon źródeł 0.1.1 z 353 assetami LFS zbudowano i uruchomiono
+w UE 5.9.0 na tym samym komputerze Windows. Nie sprawdza to pobierania z GitHuba.
+W runtime edytora zestaw podstawowy zaliczył **46/46** przy początkowym limicie
+60 FPS i 20 FPS, a testy UI **88/88**. Problem dryblingu sprintem przy niskim FPS,
+zgłoszony dla 0.1.0, nie występuje już w tych testach. Paczka
+**Shipping 0.1.1 dla Windows x64** została zbudowana i scookowana bez błędów
+i ostrzeżeń, a jej menu główne wyświetliło się poprawnie przy próbnym uruchomieniu.
 
-Przy początkowym limicie 20 FPS wynik wynosi **45/46**: nie przechodzi
-`sprint_dribble_controlled`. Ta sama asercja nie przechodziła przed poprawką
-(**43/44**). To znany problem przy niskim FPS. Późniejsze testy grafiki zmieniają
-limit klatek. Eksperymentalne toolsety silnika zgłaszają błędy inicjalizacji Pythona.
-Paczka **Shipping 0.1.0 dla Windows x64** została zbudowana, a autor potwierdził
-ją wizualnie. Testy źródeł wydania w runtime edytora zaliczyły **46/46**
-(podstawowe) i **86/86** (UI). Nie zweryfikowano czystego systemu Windows
-ani fizycznego kontrolera.
+Wydanie 0.1.0 zbudowano w UE 5.8.4; zestaw podstawowy zaliczył wtedy **46/46**
+przy 60 FPS i **45/46** przy 20 FPS, a testy UI **86/86**.

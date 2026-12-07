@@ -6,10 +6,10 @@
 A stylized football playground and modular character creator in Unreal Engine.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Unreal_Engine-5.8-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.8">
+  <img src="https://img.shields.io/badge/Unreal_Engine-5.9-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.9">
   <img src="https://img.shields.io/badge/Windows-C%2B%2B-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Windows / C++">
   <img src="https://img.shields.io/badge/status-portfolio_prototype-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Portfolio prototype">
-  <img src="https://img.shields.io/badge/version-0.1.0-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.1.1-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Version 0.1.1">
 </p>
 
 <p align="center">
@@ -62,7 +62,7 @@ The character editor also supports drag-to-rotate, `Q` / `E` rotation and mouse-
 
 ## Technical overview
 
-- Unreal Engine 5.8
+- Unreal Engine 5.9
 - C++ gameplay, movement, animation and UI logic
 - UMG menus and HUD: a `UErlingInterface` (`UUserWidget`) C++ base class drives `WBP_ErlingInterface`, which the `ErlingUIEditor` commandlet builds from an asset manifest
 - Unreal physics simulation for the ball and goal net
@@ -76,7 +76,7 @@ The pitch, gameplay state and core interaction systems are created and controlle
 
 ## Quick start
 
-1. Download **[Erling 0.1.0 for Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.0/erling_0.1.0_windows_x64.zip)** from [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.0).
+1. Download **[Erling 0.1.1 for Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.1/erling_0.1.1_windows_x64.zip)** from [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.1).
 2. Extract the **entire ZIP** to a folder on your computer.
 3. Open that folder and run **`Erling.exe`**. Keep the `Engine` and `Erling` folders beside it.
 4. Choose **Play** to enter the pitch, or open the character creator to customize your player.
@@ -86,7 +86,7 @@ The download is a standalone **Windows 64-bit Shipping build**. Unreal Engine, V
 ## Build from source
 
 - Windows 64-bit, Git and Git LFS.
-- Unreal Engine **5.8**; the local engine installation used for this maintenance work is **5.8.4**. Other engine versions have not been verified.
+- Unreal Engine **5.9**; the local engine installation used for this maintenance work is **5.9.0**. Other engine versions have not been verified.
 - Visual Studio 2022 with the **Game development with C++** workload, MSVC and the Windows SDK required by that Unreal Engine installation. Both project targets select Visual Studio 2022.
 
 Install Git LFS before cloning, then run the following from the repository directory:
@@ -107,7 +107,7 @@ Run `Start.cmd` to play using the editor runtime, or `Start.cmd -Editor` to open
 The launcher discovers the engine through Windows registration, Epic Games Launcher installation records or the standard Epic Games installation directory. You can override discovery with an engine root (the folder containing `Engine`):
 
 ```bat
-Start.cmd -EngineRoot "D:\Engines\UE_5.8"
+Start.cmd -EngineRoot "D:\Engines\UE_5.9"
 Start.cmd -CheckOnly
 ```
 
@@ -143,17 +143,13 @@ Background music: **“Haaland (Ha Ha Ha)” — CTID**. Sound effects: **Pixaba
 
 ## Verification and known limitations
 
-A clean local clone with all 353 LFS assets built and ran with UE 5.8.4 on the same
-Windows development machine. This does not verify GitHub downloads or a clean OS.
-After the screenshot-test correction, the basic checks passed **46/46** with an
-initial 60 FPS cap; earlier UI checks passed **86/86**. The static gameplay image
-is now saved before teleporting or kicking the ball.
+A clean local clone of the 0.1.1 source with all 353 LFS assets built and ran with
+UE 5.9.0 on the same Windows development machine. This does not verify GitHub
+downloads. In the editor runtime the basic checks passed **46/46** with initial
+60 FPS and 20 FPS caps, and the UI checks passed **88/88**. The low-FPS sprint
+dribbling issue reported for 0.1.0 no longer fails these checks. The
+**0.1.1 Windows x64 Shipping package** built and cooked with 0 errors and
+0 warnings, and its main menu rendered correctly in a launch check.
 
-With an initial 20 FPS cap, the basic checks passed **45/46**: `sprint_dribble_controlled`
-failed. The same assertion also failed on the pre-change runner (**43/44**).
-This remains a known low-FPS issue. Later graphics checks change the FPS cap.
-Experimental engine toolsets also log Python initialization errors in the inspected
-installation. The **0.1.0 Windows x64 Shipping package** built successfully; its
-visual check was confirmed by the author. The release-source checks passed
-**46/46** (basic) and **86/86** (UI) in the editor runtime. A clean Windows machine
-and a physical controller have not been verified.
+Release 0.1.0 was built with UE 5.8.4; its basic checks passed **46/46** at 60 FPS
+and **45/46** at 20 FPS, and its UI checks passed **86/86**.
