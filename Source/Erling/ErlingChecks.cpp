@@ -6,6 +6,9 @@
 #include "ErlingInterface.h"
 #include "ErlingShot.h"
 #include "ErlingTestExit.h"
+#include "ErlingStylizedGoal.h"
+#include "EngineUtils.h"
+#include "Components/BoxComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/MorphTarget.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -510,7 +513,7 @@ void AFootballController::RunChecks()
     // Stage 203 watches the menu demo after a Pause->Main return from far off the pitch axis; a real receive latches here.
     static bool DemoReceivedAfterFarReturn=false;
     if(TestStage_Latest==203&&DemoPhase==2)DemoReceivedAfterFarReturn=true;
-    if(TestAt==0){CelebrationOverride=TEXT("Salto_Shoot");if(FParse::Param(FCommandLine::Get(),TEXT("FinishedBallsOnly")))TestStage_Latest=177;else if(FParse::Param(FCommandLine::Get(),TEXT("GamepadMoveOnly")))TestStage_Latest=179;else if(FParse::Param(FCommandLine::Get(),TEXT("TrapCcdOnly")))TestStage_Latest=190;else if(FParse::Param(FCommandLine::Get(),TEXT("FpsClockOnly")))TestStage_Latest=195;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoStateOnly")))TestStage_Latest=202;else if(FParse::Param(FCommandLine::Get(),TEXT("ContactOnly")))TestStage_Latest=156;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoOnly")))TestStage_Latest=46;else if(FParse::Param(FCommandLine::Get(),TEXT("TortureOnly")))TestStage_Latest=123;else if(FParse::Value(FCommandLine::Get(),TEXT("LatestFromStage="),TestStage_Latest))ChangeScreen(EScreen::Game);TestAt=Now+4;return;}
+    if(TestAt==0){CelebrationOverride=TEXT("Salto_Shoot");if(FParse::Param(FCommandLine::Get(),TEXT("FinishedBallsOnly")))TestStage_Latest=177;else if(FParse::Param(FCommandLine::Get(),TEXT("GamepadMoveOnly")))TestStage_Latest=179;else if(FParse::Param(FCommandLine::Get(),TEXT("TrapCcdOnly")))TestStage_Latest=190;else if(FParse::Param(FCommandLine::Get(),TEXT("FpsClockOnly")))TestStage_Latest=195;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoStateOnly")))TestStage_Latest=202;else if(FParse::Param(FCommandLine::Get(),TEXT("ContactOnly")))TestStage_Latest=156;else if(FParse::Param(FCommandLine::Get(),TEXT("DemoOnly")))TestStage_Latest=46;else if(FParse::Param(FCommandLine::Get(),TEXT("TortureOnly")))TestStage_Latest=123;else if(FParse::Param(FCommandLine::Get(),TEXT("ThinGeometryOnly")))TestStage_Latest=214;else if(FParse::Value(FCommandLine::Get(),TEXT("LatestFromStage="),TestStage_Latest))ChangeScreen(EScreen::Game);TestAt=Now+4;return;}
     if(Now<TestAt)return;
     {
         // Stages 52-55 apply one frame of input and judge the next 0.05-0.12 s. The movement integrates the whole
@@ -1691,6 +1694,54 @@ void AFootballController::RunChecks()
                 Avatar->AnimationTime>=Avatar->AnimationLoopStart-.001f&&Salto&&Avatar->AnimationTime<Salto->GetPlayLength()-.05f);
             ChangeScreen(EScreen::Game);ResetPlayer();Wait=.1f;break;
         }
+    case 214:
+        if(FParse::Param(FCommandLine::Get(),TEXT("ThinGeometryOnly")))ChangeScreen(EScreen::Game);
+        ResetPlayer();Mode->ResetBall();Wait=.2f;break;
+    case 215:case 216:case 217:case 218:
+    {
+        // Thin goal geometry must stop the hardest shot at any fixed frame rate: at 20 FPS a full-power ball moves
+        // ~170 cm per frame, while a post is 30 cm thick and the net 8-10 cm. Each stage judges the previous launch and
+        // fires the next one: right post, crossbar, then the rear net from inside the goal.
+        AErlingStylizedGoal* Goal=nullptr;
+        for(TActorIterator<AErlingStylizedGoal> It(GetWorld());It;++It)if(It->GetActorLocation().X>0.f){Goal=*It;break;}
+        if(TestStage_Latest==215||!Goal)Check(TEXT("thin_geometry_goal_found"),Goal!=nullptr);
+        if(!Goal){Wait=.1f;break;}
+        // The box components share the goal's orientation; their forward axis points from the pitch into the net.
+        const FVector Into=Goal->CrossbarCollision->GetForwardVector().GetSafeNormal2D();
+        const FVector Post=Goal->RightPostCollision->GetComponentLocation(),Bar=Goal->CrossbarCollision->GetComponentLocation();
+        const FVector NetStart=Bar+Into*20.f-FVector(0,0,Bar.Z-Goal->GetActorLocation().Z-100.f);
+        // Launch speed is at most 3200 cm/s forward plus up to 1300 cm/s lift (AFootballMode::ShotVelocity), i.e. ~3455 cm/s.
+        constexpr float FullPower=3500.f;
+        const FVector Ball=Mode->Ball->GetComponentLocation();
+        const float BallSpeed2D=Mode->Ball->GetPhysicsLinearVelocity().Size2D();
+        const int32 Judged=TestStage_Latest-216;
+        if(Judged==0||Judged==1)
+        {
+            const FVector Target=Judged==0?Post:Bar;
+            const float Along=FVector::DotProduct(Ball-Target,Into);
+            UE_LOG(LogTemp,Display,TEXT("THIN_GEOMETRY %s along=%f speed=%f"),Judged==0?TEXT("post"):TEXT("crossbar"),Along,BallSpeed2D);
+            // The ball's centre must still be in front of the 15 cm half-thick frame and near it (not reset or hidden).
+            Check(Judged==0?TEXT("thin_geometry_post_stops_full_power_shot"):TEXT("thin_geometry_crossbar_stops_full_power_shot"),Along<-15.f&&Along>-400.f&&Mode->Ball->IsVisible());
+        }
+        else if(Judged==2)
+        {
+            const float Along=FVector::DotProduct(Ball-Bar,Into);
+            UE_LOG(LogTemp,Display,TEXT("THIN_GEOMETRY net along=%f speed=%f z=%f"),Along,BallSpeed2D,Ball.Z);
+            // The rear net is at ~206 cm behind the goal mouth at the launch height; passing it means the ball tunnelled.
+            Check(TEXT("thin_geometry_net_holds_full_power_shot"),Along>0.f&&Along<250.f&&BallSpeed2D<100.f&&Mode->Ball->IsVisible());
+        }
+        const int32 Launch=TestStage_Latest-215;
+        if(Launch<=2)
+        {
+            Mode->Referee->Scored=Launch==2; // The net shot starts behind the goal line; it must not count as a goal.
+            const FVector Start=Launch==0?Post-Into*300.f:Launch==1?Bar-Into*300.f:NetStart;
+            Mode->Ball->SetPhysicsLinearVelocity(FVector::ZeroVector);Mode->Ball->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
+            Mode->Ball->SetWorldLocation(Start,false,nullptr,ETeleportType::TeleportPhysics);
+            Mode->Ball->SetPhysicsLinearVelocity(Into*FullPower);
+            Wait=Launch==2?.5f:.3f;break;
+        }
+        Mode->ResetBall();ResetPlayer();Wait=.1f;break;
+    }
     default:
         ErlingTestRun::Finish(LatestRun,TEXT("ERLING_LATEST_CHECKS_COMPLETE"),Report,Report.Contains(TEXT(": FAIL")));return;
     }

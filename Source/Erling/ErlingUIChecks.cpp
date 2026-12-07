@@ -185,7 +185,19 @@ void UErlingInterface::RunUIChecks()
     case 10:Click(TEXT("SaveSettingsButton"));{auto* Loaded=Cast<UFootballSave>(UGameplayStatics::LoadGameFromSlot(TEXT("ErlingProfile_Test"),0));Check(TEXT("settings_persisted"),Loaded&&FMath::IsNearlyEqual(Loaded->Volume,.25f)&&FMath::IsNearlyEqual(Loaded->EffectsVolume,.55f)&&FMath::IsNearlyEqual(Loaded->Sensitivity,1.65f,1.e-4f));}Click(TEXT("CreditsButton"));break;
     case 11:UppercaseText();Check(TEXT("credits_screen"),C->Screen==S::Credits);Bounds(TEXT("credits_bounds"));CreditsNotice();Shot(TEXT("05_Credits_PL"));break;
     case 12:Click(TEXT("CreditsBackButton"));Click(TEXT("PlayButton"));Check(TEXT("game_input_restored"),C->Screen==S::Game&&!C->IsPaused()&&!C->bShowMouseCursor);GetWorld()->GetAuthGameMode<AFootballMode>()->Referee->Goals=7;break;
-    case 13:UppercaseText();{auto GoalsLabel=Texts.FindRef(TEXT("GoalsValue"));Check(TEXT("live_score"),GoalsLabel&&GoalsLabel->GetText().ToString()==TEXT("07"));}Shot(TEXT("06_HUD_PL"));break;
+    case 13:UppercaseText();{auto GoalsLabel=Texts.FindRef(TEXT("GoalsValue"));Check(TEXT("live_score"),GoalsLabel&&GoalsLabel->GetText().ToString()==TEXT("07"));}
+        {
+            // The post-goal prompt must name the button of the device the player is using.
+            auto Toast=Texts.FindRef(TEXT("ToastValue"));
+            const bool WasGamepad=C->bUsingGamepadInput,WasUsed=C->GoalCelebrationUsed;const float WasUntil=C->GoalUntil;
+            C->GoalCelebrationUsed=false;C->GoalUntil=GetWorld()->GetTimeSeconds()+5.f;
+            C->bUsingGamepadInput=false;UpdateValues();
+            Check(TEXT("goal_prompt_names_keyboard_key"),Toast&&Toast->GetText().ToString()==TEXT("SPACJA: CIESZYNKA"));
+            C->bUsingGamepadInput=true;UpdateValues();
+            Check(TEXT("goal_prompt_names_gamepad_button"),Toast&&Toast->GetText().ToString()==TEXT("A: CIESZYNKA"));
+            C->bUsingGamepadInput=WasGamepad;C->GoalCelebrationUsed=WasUsed;C->GoalUntil=WasUntil;UpdateValues();
+        }
+        Shot(TEXT("06_HUD_PL"));break;
     case 14:C->Charging=true;C->ChargeStarted=GetWorld()->GetTimeSeconds()-ErlingShot::HoldSecondsFromPower(.9f);UpdateValues();Shot(TEXT("07_Shot_PL"));break;
     case 15:C->Charging=false;C->PauseToggle();break;
     case 16:UppercaseText();Check(TEXT("pause_screen"),C->Screen==S::Pause&&C->IsPaused()&&C->bShowMouseCursor);Bounds(TEXT("pause_bounds"));Shot(TEXT("08_Pause_PL"));break;

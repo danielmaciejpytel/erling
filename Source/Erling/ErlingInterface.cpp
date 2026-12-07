@@ -452,7 +452,7 @@ void UErlingInterface::UpdateValues()
     }
     FString Message;
     if (Game&&!Shot&&!C->GoalCelebrationUsed&&GetWorld()->GetTimeSeconds()<C->GoalUntil)
-        Message=L(TEXT("SPACE: celebrate"),TEXT("SPACJA: cieszynka"));
+        Message=C->bUsingGamepadInput?L(TEXT("A: celebrate"),TEXT("A: cieszynka")):L(TEXT("SPACE: celebrate"),TEXT("SPACJA: cieszynka"));
     else if (!Shot && GetWorld()->GetTimeSeconds()<C->ToastUntil) Message=C->Toast;
     SetText(TEXT("ToastValue"),Message);
     if (auto* Panel=GetWidgetFromName(TEXT("ToastPanel")))
