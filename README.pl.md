@@ -9,7 +9,7 @@ Stylizowany piłkarski plac zabaw i modułowy kreator postaci w Unreal Engine.</
   <img src="https://img.shields.io/badge/Unreal_Engine-5.9-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.9">
   <img src="https://img.shields.io/badge/Windows-C%2B%2B-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Windows / C++">
   <img src="https://img.shields.io/badge/status-prototyp_portfolio-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Prototyp portfolio">
-  <img src="https://img.shields.io/badge/version-0.1.1-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Wersja 0.1.1">
+  <img src="https://img.shields.io/badge/version-0.1.2-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Wersja 0.1.2">
 </p>
 
 <p align="center">
@@ -36,12 +36,12 @@ Rzeczywiste ujęcia z uruchomionego projektu deweloperskiego.
 ## Funkcje
 
 - **Prowadzenie piłki oparte na kontakcie stóp** — piłka reaguje na pozycje lewej i prawej stopy. Sprint obejmuje kontakt, wypuszczenie piłki i pościg.
-- **Fizyczna piłka** — podania po ziemi, ładowane strzały, wykrywanie goli, kolizje z siatką, obsługa pudeł i reset.
+- **Fizyczna piłka** — podania po ziemi, ładowane strzały, wykrywanie goli, kolizje z siatką, obsługa pudeł i reset. Słupki, poprzeczka i siatka mają własne dźwięki uderzeń.
 - **Własny runtime animacji** — 17 klipów ruchu, kopnięć, skoków, obrotów, wślizgów, cieszynek i emotek. Przejścia zachowują fazę animacji, a CharacterMovement odpowiada za ruch w świecie. Cieszynki obejmują salto, Disco, Robot i Shrug.
 - **Trzy kamery** — Free (swobodna), Player (za plecami zawodnika) i Pitch (widok boiska), z ruchem względem kamery tam, gdzie jest to właściwe.
 - **Klawiatura, mysz i pad** — mapowania gameplayu oraz kreatora dla sterowania desktopowego i kontrolerów w układzie Xbox.
 - **Modułowy kreator** — włosy, twarz, koszulka, spodenki i buty składane z części skeletal mesh, według `wardrobe.json`, z zapisem wyglądu.
-- **Animowane twarze** — sześć ekspresji: uśmiech, radość, złość, zaskoczenie, senność i zmęczenie. Osobne warstwy brwi, oczu, źrenic, powiek, zębów, języka i ust tworzą mruganie, spojrzenia oraz płynne przejścia ekspresji.
+- **Animowane twarze** — sześć ekspresji: uśmiech, radość, złość, zaskoczenie, senność i zmęczenie. Osobne warstwy brwi, oczu, źrenic, powiek, zębów, języka i ust tworzą mruganie, spojrzenia oraz płynne przejścia ekspresji. Na boisku twarz reaguje na gole, pudła, ładowanie strzału, trafienia w obramowanie, długi sprint i stanie w miejscu.
 - **UMG i HUD** — menu, kreator, ustawienia, pauza, credits, licznik goli, informacja o strzale i pasek sterowania; język polski i angielski.
 - **Trwałe ustawienia** — wygląd, kamera, czułość, głośności i jakość grafiki zapisują się przez system zapisu Unreal.
 
@@ -76,7 +76,7 @@ zasoby znajdują się w `Content/Erling`, a mapa w `Content/Maps`.
 
 ## Szybki start
 
-1. Pobierz **[Erling 0.1.1 dla Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.1/erling_0.1.1_windows_x64.zip)** z [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.1).
+1. Pobierz **[Erling 0.1.2 dla Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.2/erling_0.1.2_windows_x64.zip)** z [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.2).
 2. Rozpakuj **całą paczkę ZIP** do folderu na komputerze.
 3. Otwórz ten folder i uruchom **`Erling.exe`**. Katalogi `Engine` i `Erling` pozostaw obok pliku EXE.
 4. Wybierz **Graj**, aby wejść na boisko, lub otwórz kreator postaci i dostosuj zawodnika.
@@ -155,7 +155,7 @@ praca projektowa z pomocą AI. Elementy stadionu powstały w Unreal Engine z uż
 MCP, na podstawie jego concept artu i referencji wizualnych.
 
 Muzyka w tle: **„Haaland (Ha Ha Ha)” — CTID**. Efekty dźwiękowe: **Pixabay**,
-w tym **„Good!” autorstwa syseQ**, pochodzący z Freesound. Nazwy plików, autorzy,
+w tym **„Good!” autorstwa syseQ**, pochodzący z Freesound. Uderzenia w słupek i poprzeczkę zsyntetyzowano na potrzeby projektu. Nazwy plików, autorzy,
 źródła i licencje znajdują się w [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Stan projektu
@@ -166,12 +166,13 @@ z rozgrywką turniejową.
 
 ## Weryfikacja i znane ograniczenia
 
-Czysty lokalny klon źródeł 0.1.1 z 353 assetami LFS zbudowano i uruchomiono
+Czysty lokalny klon źródeł 0.1.2 z 356 assetami LFS zbudowano i uruchomiono
 w UE 5.9.0 na tym samym komputerze Windows. Nie sprawdza to pobierania z GitHuba.
 W runtime edytora zestaw podstawowy zaliczył **46/46** przy początkowym limicie
-60 FPS i 20 FPS, a testy UI **88/88**. Problem dryblingu sprintem przy niskim FPS,
+60 FPS i 20 FPS, a testy UI **88/88**. Przy stałym kroku 60 i 20 FPS testy reakcji
+twarzy zaliczyły **15/15**, a testy słupka, poprzeczki i siatki **7/7**. Problem dryblingu sprintem przy niskim FPS,
 zgłoszony dla 0.1.0, nie występuje już w tych testach. Paczka
-**Shipping 0.1.1 dla Windows x64** została zbudowana i scookowana bez błędów
+**Shipping 0.1.2 dla Windows x64** została zbudowana i scookowana bez błędów
 i ostrzeżeń, a jej menu główne wyświetliło się poprawnie przy próbnym uruchomieniu.
 
 Wydanie 0.1.0 zbudowano w UE 5.8.4; zestaw podstawowy zaliczył wtedy **46/46**

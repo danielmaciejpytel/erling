@@ -9,7 +9,7 @@ A stylized football playground and modular character creator in Unreal Engine.</
   <img src="https://img.shields.io/badge/Unreal_Engine-5.9-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Unreal Engine 5.9">
   <img src="https://img.shields.io/badge/Windows-C%2B%2B-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Windows / C++">
   <img src="https://img.shields.io/badge/status-portfolio_prototype-CB4B91?style=for-the-badge&labelColor=2D3F4E" alt="Portfolio prototype">
-  <img src="https://img.shields.io/badge/version-0.1.1-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Version 0.1.1">
+  <img src="https://img.shields.io/badge/version-0.1.2-F4EEDF?style=for-the-badge&labelColor=2D3F4E" alt="Version 0.1.2">
 </p>
 
 <p align="center">
@@ -35,12 +35,12 @@ Actual runtime captures from the development project.
 ## Highlights
 
 - **Foot-aware dribbling** — the ball reacts to the character's left and right foot positions instead of simply following a fixed point. Sprinting uses a contact, release and chase cycle so the player visibly pushes the ball forward and catches up to it.
-- **Physics-based ball interaction** — charged shots, ground passes, goal detection, net collision, missed-shot handling and ball reset are built around the simulated ball.
+- **Physics-based ball interaction** — charged shots, ground passes, goal detection, net collision, missed-shot handling and ball reset are built around the simulated ball. Posts, crossbar and net each have their own impact sound.
 - **Custom animation runtime** — 17 animation clips cover locomotion, kicks, jumps, turns, slides, celebrations and emotes. Gait transitions preserve animation phase and blend between clips while CharacterMovement owns world motion. Goal celebrations include a flip, Disco, Robot and Shrug.
 - **Three gameplay cameras** — **Free** allows manual camera rotation, **Player** follows the player's back, and **Pitch** provides a football-style pitch view, with camera-relative movement where appropriate.
 - **Keyboard, mouse and gamepad support** — gameplay and character-editor controls are mapped for both desktop input and Xbox-style controllers.
 - **Modular character creator** — hairstyle, face, shirt, shorts and footwear are assembled from skeletal-mesh pieces driven by `wardrobe.json`, with saved appearance presets.
-- **Animated layered faces** — six expressions (smile, joy, anger, surprise, sleepy, tired) are built from separate brow, eye, pupil, lid, teeth, tongue and mouth layers. A single material composites them and moves individual layers, so each face blinks, glances, raises its brows or sways its tongue in its own way, and switching faces cross-fades smoothly.
+- **Animated layered faces** — six expressions (smile, joy, anger, surprise, sleepy, tired) are built from separate brow, eye, pupil, lid, teeth, tongue and mouth layers. A single material composites them and moves individual layers, so each face blinks, glances, raises its brows or sways its tongue in its own way, and switching faces cross-fades smoothly. On the pitch the face reacts to goals, misses, shots charging, hits on the frame, long sprints and standing still.
 - **UMG UI and HUD** — main menu, character editor, settings, pause screen, credits, goal counter, contextual shot feedback and an in-game control strip share one visual language in a single widget blueprint, with English and Polish text.
 - **Persistent settings** — appearance, camera mode, sensitivity, audio levels and graphics quality are stored through Unreal's save system.
 
@@ -76,7 +76,7 @@ The pitch, gameplay state and core interaction systems are created and controlle
 
 ## Quick start
 
-1. Download **[Erling 0.1.1 for Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.1/erling_0.1.1_windows_x64.zip)** from [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.1).
+1. Download **[Erling 0.1.2 for Windows x64](https://github.com/danielmaciejpytel/erling/releases/download/v0.1.2/erling_0.1.2_windows_x64.zip)** from [Releases](https://github.com/danielmaciejpytel/erling/releases/tag/v0.1.2).
 2. Extract the **entire ZIP** to a folder on your computer.
 3. Open that folder and run **`Erling.exe`**. Keep the `Engine` and `Erling` folders beside it.
 4. Choose **Play** to enter the pitch, or open the character creator to customize your player.
@@ -135,7 +135,7 @@ This is a proprietary portfolio project, not an open-source release. See [LICENS
 
 Daniel Maciej Pytel created the character model in Blender. The control graphics and UI combine his Photoshop work with AI assistance based on that work. The animations are original project work created with AI assistance. Stadium elements were made in Unreal Engine using MCP tools, based on his concept artwork and visual references.
 
-Background music: **“Haaland (Ha Ha Ha)” — CTID**. Sound effects: **Pixabay**, including **“Good!” by syseQ**, originally from Freesound. File names, creators, source links and licences are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Background music: **“Haaland (Ha Ha Ha)” — CTID**. Sound effects: **Pixabay**, including **“Good!” by syseQ**, originally from Freesound. The post and crossbar impacts were synthesised for this project. File names, creators, source links and licences are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Project status
 
@@ -143,12 +143,14 @@ Background music: **“Haaland (Ha Ha Ha)” — CTID**. Sound effects: **Pixaba
 
 ## Verification and known limitations
 
-A clean local clone of the 0.1.1 source with all 353 LFS assets built and ran with
+A clean local clone of the 0.1.2 source with all 356 LFS assets built and ran with
 UE 5.9.0 on the same Windows development machine. This does not verify GitHub
 downloads. In the editor runtime the basic checks passed **46/46** with initial
-60 FPS and 20 FPS caps, and the UI checks passed **88/88**. The low-FPS sprint
+60 FPS and 20 FPS caps, and the UI checks passed **88/88**. With fixed 60 and
+20 FPS steps the face reaction checks passed **15/15** and the post, crossbar and
+net checks **7/7**. The low-FPS sprint
 dribbling issue reported for 0.1.0 no longer fails these checks. The
-**0.1.1 Windows x64 Shipping package** built and cooked with 0 errors and
+**0.1.2 Windows x64 Shipping package** built and cooked with 0 errors and
 0 warnings, and its main menu rendered correctly in a launch check.
 
 Release 0.1.0 was built with UE 5.8.4; its basic checks passed **46/46** at 60 FPS
